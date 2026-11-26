@@ -3,7 +3,7 @@ name: playwright-verify
 description: Verify a web app's behavior in headless Chromium with Playwright, and give a web project that check as `make e2e`. Use after changing a web UI, when asked to confirm a page works in a real browser, or when a web project has no browser check yet. Use it instead of an interactive browser session such as agent-browser.
 metadata:
   author: haru
-  version: 1.0.1
+  version: 1.1.0
 ---
 
 # Playwright verify
@@ -20,11 +20,11 @@ A project fits when it serves its web UI from a dev or preview server that start
 
 ## Add it to a project
 
-1. Add `@playwright/test` as a dev dependency with the project's package manager, so its lockfile pins the version. Each Playwright version needs its own Chromium build; choose a version another project already uses to skip a download.
+1. Add `@playwright/test` as a dev dependency with the project's package manager, so its lockfile pins the version. Each Playwright version needs its own Chromium build; choose a version another project already uses to skip a download. `bunx playwright install --dry-run` prints that build's exact install location per browser without downloading anything, so check it before assuming a download is needed.
 2. Copy the templates from `assets/`: `playwright.config.ts` next to the web app's `package.json`, `e2e/smoke.spec.ts` and `e2e/probe.spec.ts` into its `e2e/`, and `e2e.mk` next to the project's `Makefile`.
 3. Set the values marked `EDIT`: the dev command and its port in the config, and in the smoke spec the first route and a landmark it must show.
 4. In the `Makefile`, set `E2E_DIR` to the web app's directory and add `include e2e.mk`. It defines `e2e`, `e2e-probe` and `e2e-install`.
-5. Run `make e2e-install` once, then `make e2e`.
+5. Run `make e2e-install` once, then `make e2e`. The install lands in the per-user Playwright cache (`~/Library/Caches/ms-playwright` on macOS) and brings Chrome for Testing, the headless shell and ffmpeg together, roughly 600 MB; `install chromium-headless-shell` is smaller when nothing needs a headed build. `bunx playwright uninstall --all` reclaims the whole cache, so check what else depends on it first. A tool that drives a browser without using Playwright should point at that same executable rather than install a second copy.
 6. Add `test-results/` and `playwright-report/` to the web app's `.gitignore`.
 7. Mention `make e2e` in the project's own instructions, so an agent finds it without this skill.
 
@@ -51,6 +51,7 @@ Run `make e2e-probe ROUTE=/path` before writing a spec for a page you have not s
 ## Limits
 
 - Chromium only, headless: Playwright recommends every browser, but these projects add another only when one needs it.
+- **A DOM engine is not a browser.** Engines such as Lightpanda execute scripts against an in-memory DOM with no layout or paint: measured on 1.0.5, `getComputedStyle` reports `0px` for padding, margin and border, every `getBoundingClientRect()` sits at the origin, and a screenshot draws the text with no boxes at all. Any claim about layout, overflow, clipping, spacing or a visual state needs a rendering engine behind it.
 - The `list` reporter and `retain-on-failure` traces replace Playwright's `html` and `on-first-retry` defaults, because an agent reads the terminal and local runs do not retry.
 - Use Playwright's own timeouts (`timeout`, `expect.timeout`, `webServer.timeout`) rather than a shell `timeout`: macOS has none unless GNU coreutils supplies `gtimeout`.
 - Let `webServer` or the project's script start the app on its own port. The config refuses a port already in use, so it never tests a server someone else is running.
