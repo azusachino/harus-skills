@@ -3,7 +3,7 @@ name: playwright-verify
 description: Verify a web app's behavior in headless Chromium with Playwright, and give a web project that check as `make e2e`. Use after changing a web UI, when asked to confirm a page works in a real browser, or when a web project has no browser check yet. Use it instead of an interactive browser session such as agent-browser.
 metadata:
   author: haru
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Playwright verify
@@ -35,6 +35,34 @@ In CI, run `make e2e-install E2E_INSTALL_FLAGS=--with-deps` and then `make e2e` 
 ## Look before you write
 
 Run `make e2e-probe ROUTE=/path` before writing a spec for a page you have not seen. The probe renders the route through the same config and server as the checks, waits until the page shows visible text (a client-rendered app paints after the load event), prints its title, URL, console errors and ARIA snapshot, and saves a full-page `probe.png` under `test-results/`. A page that stays blank fails the probe, with its screenshot kept. The snapshot lists the page's roles and accessible names: write locators from it rather than from guesses. Read the screenshot back for anything visual. To see something the probe does not capture, extend `probe.spec.ts` rather than running a one-off script.
+
+## What needs a spec
+
+Pick the cheapest evidence that can fail for the right reason. A browser spec earns its cost only when the change exists after a render: DOM a script built, state across a navigation, layout at a width, or something a person can see. Everything else is cheaper to prove elsewhere, and a spec that duplicates a cheaper check buys flakiness rather than confidence.
+
+| The change | Sufficient evidence | Browser spec |
+| --- | --- | --- |
+| Copy, comments, docs, prose | The owning document or lint gate | no |
+| Pure logic: parser, formatter, arithmetic, state machine | A unit test on that module | no |
+| API or server contract, schema, migration | The project's API, fixture or migration tests | no |
+| Design token or theme value | Token tests plus a build | only when the value decides a layout or contrast claim |
+| Component structure, or a breakpoint | An ARIA snapshot at the widths that change structure | yes, that region only |
+| Client state across a render: loading, empty, error, optimistic update | Web-first assertions on that transition | yes |
+| Route, navigation, deep link, form submit, permission gate | One spec for that journey | yes |
+| "It looks right" | A Chromium screenshot, read back | yes, and attach it to the PR |
+| Load time, memory, frame rate | A profiler | no |
+| A second engine's behavior | That engine's own run | not with this project |
+
+Skip a browser check when it cannot fail for the right reason: third-party content that `page.route` should fake instead, a claim only real data or a real login could produce, and a native shell the web frontend merely serves.
+
+### What a spec does not need
+
+- A "page loaded" expectation after `goto`; the first real assertion already proves the page rendered.
+- Framework or router behavior the framework owns.
+- CSS-value assertions (`toHaveCSS('padding', '20px')`); assert the observable outcome instead, such as visible, not covered, order, or count.
+- The same journey repeated per viewport when the layout does not change with width.
+- A second spec for a change to one shared element; extend the spec that already covers that behavior.
+- A pixel comparison for a layout claim; `toMatchAriaSnapshot` covers structure.
 
 ## Verify a change
 
