@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The version tracks the 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.3.1] - 2026-12-09
+
+### Changed
+
+- **toolbelt** (2.4.1): recipes call `ast-grep`, not `sg`. ast-grep 0.51 deprecates the `sg` alias and prints a warning on every call, and on Linux `sg` is also the setgroups command.
+
 ## [4.3.0] - 2026-12-09
 
 ### Changed

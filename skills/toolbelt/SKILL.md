@@ -3,7 +3,7 @@ name: toolbelt
 description: Choose haru's preferred CLI tools for terminal search, inspection, HTTP, structured data, and benchmarking when tool selection or usage guidance is needed.
 metadata:
   author: haru
-  version: 2.4.0
+  version: 2.4.1
 ---
 
 # Toolbelt Skill
@@ -40,7 +40,7 @@ Reach for the right-hand tool by default; fall back to the classic only when the
 | -------------------- | --------------------------------------- | ------------------------------- |
 | `ls` / `cat` / `du`  | `eza` / `bat` / `dust`                  | listing, viewing, disk usage    |
 | `grep` / `find`      | `ripgrep` (`rg`) / `fd`                 | text/file search                |
-| `grep` for code structure | `ast-grep` (`sg`)                  | AST-aware search & rewrite      |
+| `grep` for code structure | `ast-grep`                         | AST-aware search & rewrite      |
 | `sed -i` / `sd`      | the agent's edit tool, or `ast-grep --rewrite` | find & replace in a file   |
 | `git diff`           | `delta` — already wired as the pager    | `diff`/`log`/`show`/`blame`     |
 | a noisy reflow diff  | `difftastic` (`difft`)                  | AST diff, opt-in                |
@@ -92,10 +92,10 @@ Caveats: preserve the project's package manager, interpreter, and CI contract; c
 
 Prefer `rg`/`fd` over `grep -r`/`find` — faster, respects `.gitignore`, sane defaults. When piping `bat` output, add `-p` to strip line numbers/borders.
 
-- **`ast-grep` (`sg`)** — structural, syntax-aware code search & rewrite (matches by AST, not regex — immune to formatting/whitespace):
-  - `sg run -p 'console.log($A)' -l ts` (find every `console.log(...)` call, any argument)
-  - `sg run -p 'foo($$$ARGS)' --rewrite 'bar($$$ARGS)' -l py -U` (rename a call, preserving all args; `-U` applies in place)
-  - Reach for `sg` over `rg` the moment the pattern is about code *shape* (a call, an import, a JSX element) rather than literal text — no brittle regex, no false hits inside strings/comments.
+- **`ast-grep`** — structural, syntax-aware code search & rewrite (matches by AST, not regex — immune to formatting/whitespace). Call it `ast-grep`: the short `sg` alias is deprecated (ast-grep 0.51 warns on every call) and clashes with the `sg` setgroups command on Linux:
+  - `ast-grep run -p 'console.log($A)' -l ts` (find every `console.log(...)` call, any argument)
+  - `ast-grep run -p 'foo($$$ARGS)' --rewrite 'bar($$$ARGS)' -l py -U` (rename a call, preserving all args; `-U` applies in place)
+  - Reach for `ast-grep` over `rg` the moment the pattern is about code *shape* (a call, an import, a JSX element) rather than literal text — no brittle regex, no false hits inside strings/comments.
 
 ## Edit text
 
