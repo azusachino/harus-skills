@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The version tracks the 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.3.1] - 2026-12-09
+
+### Changed
+
+- **toolbelt** (2.4.1): recipes call `ast-grep`, not `sg`. ast-grep 0.51 deprecates the `sg` alias and prints a warning on every call, and on Linux `sg` is also the setgroups command.
+
+## [4.3.0] - 2026-12-09
+
+### Changed
+
+- **toolbelt** (2.4.0): edits go through the agent's edit tool, not `sd` or `sed -i`. Both exit `0` when a pattern matches nothing, and in the harus-workstation a revert check built on `sd` passed against unchanged code. An edit tool fails when its text is missing; a scripted edit now shows its diff before anything trusts it. `sed` stays for stream edits in a pipeline.
+
 ## [4.2.1] - 2026-09-30
 
 ### Fixed

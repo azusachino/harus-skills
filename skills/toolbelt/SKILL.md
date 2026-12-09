@@ -3,7 +3,7 @@ name: toolbelt
 description: Choose haru's preferred CLI tools for terminal search, inspection, HTTP, structured data, and benchmarking when tool selection or usage guidance is needed.
 metadata:
   author: haru
-  version: 2.3.3
+  version: 2.4.1
 ---
 
 # Toolbelt Skill
@@ -40,8 +40,8 @@ Reach for the right-hand tool by default; fall back to the classic only when the
 | -------------------- | --------------------------------------- | ------------------------------- |
 | `ls` / `cat` / `du`  | `eza` / `bat` / `dust`                  | listing, viewing, disk usage    |
 | `grep` / `find`      | `ripgrep` (`rg`) / `fd`                 | text/file search                |
-| `grep` for code structure | `ast-grep` (`sg`)                  | AST-aware search & rewrite      |
-| `sed` (substitute)   | `sd`                                    | find & replace                  |
+| `grep` for code structure | `ast-grep`                         | AST-aware search & rewrite      |
+| `sed -i` / `sd`      | the agent's edit tool, or `ast-grep --rewrite` | find & replace in a file   |
 | `git diff`           | `delta` — already wired as the pager    | `diff`/`log`/`show`/`blame`     |
 | a noisy reflow diff  | `difftastic` (`difft`)                  | AST diff, opt-in                |
 | `ps` / `dig` / `xxd` | `procs` / `doggo` / `hexyl`             | processes, DNS, hex             |
@@ -92,18 +92,16 @@ Caveats: preserve the project's package manager, interpreter, and CI contract; c
 
 Prefer `rg`/`fd` over `grep -r`/`find` — faster, respects `.gitignore`, sane defaults. When piping `bat` output, add `-p` to strip line numbers/borders.
 
-- **`ast-grep` (`sg`)** — structural, syntax-aware code search & rewrite (matches by AST, not regex — immune to formatting/whitespace):
-  - `sg run -p 'console.log($A)' -l ts` (find every `console.log(...)` call, any argument)
-  - `sg run -p 'foo($$$ARGS)' --rewrite 'bar($$$ARGS)' -l py -U` (rename a call, preserving all args; `-U` applies in place)
-  - Reach for `sg` over `rg` the moment the pattern is about code *shape* (a call, an import, a JSX element) rather than literal text — no brittle regex, no false hits inside strings/comments.
+- **`ast-grep`** — structural, syntax-aware code search & rewrite (matches by AST, not regex — immune to formatting/whitespace). Call it `ast-grep`: the short `sg` alias is deprecated (ast-grep 0.51 warns on every call) and clashes with the `sg` setgroups command on Linux:
+  - `ast-grep run -p 'console.log($A)' -l ts` (find every `console.log(...)` call, any argument)
+  - `ast-grep run -p 'foo($$$ARGS)' --rewrite 'bar($$$ARGS)' -l py -U` (rename a call, preserving all args; `-U` applies in place)
+  - Reach for `ast-grep` over `rg` the moment the pattern is about code *shape* (a call, an import, a JSX element) rather than literal text — no brittle regex, no false hits inside strings/comments.
 
 ## Edit text
 
-- **`sd`** — find & replace, literal-friendly, real regex (no `sed` escaping pain):
-  - `sd 'foo' 'bar' file.txt` (in-place, no `-i` needed)
-  - `sd -p 'foo' 'bar' file.txt` (preview diff, don't write)
-  - `sd '(\w+)@(\w+)' '$2.$1' file` (capture groups with `$1`)
-  - Reach for `sed` only for stream edits in portable scripts.
+- **Edit with the agent's edit tool, never `sd` or `sed -i`.** An edit tool fails when the text it should replace is not there; `sd` and `sed -i` exit `0` when a pattern matches nothing, so a replacement, or a revert check built on one, can silently change nothing and still look done.
+  - Show that a scripted edit changed the file (`git diff --stat`, or `git diff --quiet` exiting `1`) before trusting what follows it.
+  - Use `sed` only for stream edits in a pipeline, where it writes no file.
   - For *code-structure* rewrites (rename a call, swap an API) use `ast-grep --rewrite` instead — it edits by AST, not text, so formatting and string/comment matches can't trip it up.
 
 ## HTTP / API debugging
@@ -203,7 +201,9 @@ For tools outside this list, prefer an existing dependency or native capability.
 ## When NOT to substitute
 
 - Portable shell scripts that may run on minimal/other machines → stick to POSIX (`grep`, `sed`, `find`, `curl`) so they don't depend on this toolbelt.
+
 - Pure-JSON pipelines → `jq` remains the default (per global CLAUDE.md).
+
 - For a tool `command -v` cannot find, `comma` fetches and runs any nixpkgs binary on demand. Its command name is a single comma, so it reads oddly inline:
 
   ```bash
@@ -211,5 +211,7 @@ For tools outside this list, prefer an existing dependency or native capability.
   ```
 
   Good for a one-off; reaching for the same tool repeatedly is a signal to add it to `harus-config`. Fall back to the classic when `comma` is unavailable too.
+
 - **`command -v <tool>` is the check.** Tool inventories drift: `scripts/tools` is hand-maintained help text, `packages.nix` declares intent a machine may not have switched to, and this skill's own table is a third copy. Verify against the machine.
+
 - **`command -v` sees binaries on `PATH`, and that is all.** A fish function (`cprune`, `gbs`, `zf`) is real in an interactive shell and invisible to it; so is anything run through `uvx`, `bunx` or `comma`. And a package's binary can differ from its name — `tailspin` installs `tspin`. Before concluding a tool is absent, check the fish functions and the package's actual binary name.
