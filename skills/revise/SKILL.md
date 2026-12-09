@@ -29,8 +29,11 @@ Read the user's free-form text and classify it yourself; ask only if it is too v
 Before any graph step, check the owning repository's instructions (`AGENTS.md`, `CLAUDE.md`) for a named home for lessons or pitfalls; harus-workstation, for example, names `docs/runbooks/pitfalls/`. If one is named, dedup against it, write the lesson there under that repository's own conventions and templates, confirm, and skip the graph. The steps below apply only when none is named.
 
 1. Detect asobi: `command -v asobi`. If absent, use the fallback files below.
+
 2. Derive `[project]` from the owning repository and confirm graph scope using the Asobi skill's discovery rules. Ancestor configuration can select a parent workspace graph. Use the intended graph; do not initialize or migrate state as a side effect of lesson capture.
+
 3. Dedup first: `asobi search "<topic>" --limit 10`. Inspect matching entities. Append `seen-again YYYY-MM-DD: <evidence>` only for genuinely new evidence; skip an unchanged repeat. If the lesson contradicts an old one, record the correction and resolve the obsolete pitfall rather than reinforcing it.
+
 4. Write — ensure the project entity exists (`asobi new "[project]" "project"`), then:
 
    ```bash
@@ -39,6 +42,7 @@ Before any graph step, check the owning repository's instructions (`AGENTS.md`, 
    ```
 
    For a wrong-approach, write the pitfall entity below.
+
 5. Confirm in one line.
 
 ## Pitfall entity

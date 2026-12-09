@@ -201,7 +201,9 @@ For tools outside this list, prefer an existing dependency or native capability.
 ## When NOT to substitute
 
 - Portable shell scripts that may run on minimal/other machines → stick to POSIX (`grep`, `sed`, `find`, `curl`) so they don't depend on this toolbelt.
+
 - Pure-JSON pipelines → `jq` remains the default (per global CLAUDE.md).
+
 - For a tool `command -v` cannot find, `comma` fetches and runs any nixpkgs binary on demand. Its command name is a single comma, so it reads oddly inline:
 
   ```bash
@@ -209,5 +211,7 @@ For tools outside this list, prefer an existing dependency or native capability.
   ```
 
   Good for a one-off; reaching for the same tool repeatedly is a signal to add it to `harus-config`. Fall back to the classic when `comma` is unavailable too.
+
 - **`command -v <tool>` is the check.** Tool inventories drift: `scripts/tools` is hand-maintained help text, `packages.nix` declares intent a machine may not have switched to, and this skill's own table is a third copy. Verify against the machine.
+
 - **`command -v` sees binaries on `PATH`, and that is all.** A fish function (`cprune`, `gbs`, `zf`) is real in an interactive shell and invisible to it; so is anything run through `uvx`, `bunx` or `comma`. And a package's binary can differ from its name — `tailspin` installs `tspin`. Before concluding a tool is absent, check the fish functions and the package's actual binary name.
