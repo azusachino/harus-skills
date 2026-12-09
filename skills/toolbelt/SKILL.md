@@ -3,7 +3,7 @@ name: toolbelt
 description: Choose haru's preferred CLI tools for terminal search, inspection, HTTP, structured data, and benchmarking when tool selection or usage guidance is needed.
 metadata:
   author: haru
-  version: 2.3.3
+  version: 2.4.0
 ---
 
 # Toolbelt Skill
@@ -41,7 +41,7 @@ Reach for the right-hand tool by default; fall back to the classic only when the
 | `ls` / `cat` / `du`  | `eza` / `bat` / `dust`                  | listing, viewing, disk usage    |
 | `grep` / `find`      | `ripgrep` (`rg`) / `fd`                 | text/file search                |
 | `grep` for code structure | `ast-grep` (`sg`)                  | AST-aware search & rewrite      |
-| `sed` (substitute)   | `sd`                                    | find & replace                  |
+| `sed -i` / `sd`      | the agent's edit tool, or `ast-grep --rewrite` | find & replace in a file   |
 | `git diff`           | `delta` — already wired as the pager    | `diff`/`log`/`show`/`blame`     |
 | a noisy reflow diff  | `difftastic` (`difft`)                  | AST diff, opt-in                |
 | `ps` / `dig` / `xxd` | `procs` / `doggo` / `hexyl`             | processes, DNS, hex             |
@@ -99,11 +99,9 @@ Prefer `rg`/`fd` over `grep -r`/`find` — faster, respects `.gitignore`, sane d
 
 ## Edit text
 
-- **`sd`** — find & replace, literal-friendly, real regex (no `sed` escaping pain):
-  - `sd 'foo' 'bar' file.txt` (in-place, no `-i` needed)
-  - `sd -p 'foo' 'bar' file.txt` (preview diff, don't write)
-  - `sd '(\w+)@(\w+)' '$2.$1' file` (capture groups with `$1`)
-  - Reach for `sed` only for stream edits in portable scripts.
+- **Edit with the agent's edit tool, never `sd` or `sed -i`.** An edit tool fails when the text it should replace is not there; `sd` and `sed -i` exit `0` when a pattern matches nothing, so a replacement, or a revert check built on one, can silently change nothing and still look done.
+  - Show that a scripted edit changed the file (`git diff --stat`, or `git diff --quiet` exiting `1`) before trusting what follows it.
+  - Use `sed` only for stream edits in a pipeline, where it writes no file.
   - For *code-structure* rewrites (rename a call, swap an API) use `ast-grep --rewrite` instead — it edits by AST, not text, so formatting and string/comment matches can't trip it up.
 
 ## HTTP / API debugging
