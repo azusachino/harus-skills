@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The version tracks the 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.4.0] - 2026-12-22
+
+### Changed
+
+- **revise** (1.3.0): lessons go to files in the owning repository only: its named lesson home, its existing convention, or `docs/lessons/`. The Asobi graph steps are gone, because Asobi was retired on 2026-12-03.
+- **toolbelt** (2.4.2): names `harus-nix`, not the former `harus-config`, as the place to add a tool used repeatedly.
+
 ## [4.3.1] - 2026-12-09
 
 ### Changed

@@ -3,7 +3,7 @@ name: toolbelt
 description: Choose haru's preferred CLI tools for terminal search, inspection, HTTP, structured data, and benchmarking when tool selection or usage guidance is needed.
 metadata:
   author: haru
-  version: 2.4.1
+  version: 2.4.2
 ---
 
 # Toolbelt Skill
@@ -210,7 +210,7 @@ For tools outside this list, prefer an existing dependency or native capability.
   , ffmpeg -i in.mov out.mp4
   ```
 
-  Good for a one-off; reaching for the same tool repeatedly is a signal to add it to `harus-config`. Fall back to the classic when `comma` is unavailable too.
+  Good for a one-off; reaching for the same tool repeatedly is a signal to add it to `harus-nix`. Fall back to the classic when `comma` is unavailable too.
 
 - **`command -v <tool>` is the check.** Tool inventories drift: `scripts/tools` is hand-maintained help text, `packages.nix` declares intent a machine may not have switched to, and this skill's own table is a third copy. Verify against the machine.
 
