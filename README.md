@@ -21,7 +21,7 @@
 
 | Skill | What it does |
 | --- | --- |
-| 📝 **`/revise`** | Persist lessons, findings, and dead ends so future work recalls them — positive lessons on the project entity, wrong approaches as active `pitfall` warnings surfaced when work next starts. |
+| 📝 **`/revise`** | Persist lessons, findings, and dead ends so future work recalls them, in the lesson home the project names or in `docs/lessons/`. |
 | 🧰 **`/toolbelt`** | Preferred modern CLIs and usage recipes. Mise pins project tools, Make owns tasks, and `jq` handles JSON; the project's declared toolchain takes precedence. |
 | 🎭 **`/playwright-verify`** | Verify a web app's behavior in headless Chromium with Playwright, and give a web project that check as `make e2e` from a config and spec template. |
 
